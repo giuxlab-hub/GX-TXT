@@ -4,6 +4,9 @@ The distribution identity is in `VERSION.txt`. Acceptance evidence, current limi
 
 GX-TXT organizes Projects, Experiments and Sessions around canonical scientific Datasets, explicit analysis recipes, native graphical views and persistent Workspaces.
 
+**Official software page and guides:** [Italiano — GX-TXT on Giux-Lab](https://giux-lab.it/software/gx-txt/) · [English — GX-TXT documentation](https://giux-lab.it/en/programs/gx-txt/).
+**Documentation collections:** [Main window](https://giux-lab.it/en/programs/gx-txt/main-window/), [Analysis modules](https://giux-lab.it/en/programs/gx-txt/analysis-modules/), [Viewers](https://giux-lab.it/en/programs/gx-txt/viewers/), [Python and GNU Octave](https://giux-lab.it/en/programs/gx-txt/scripting-octave-python/), [Viewer development](https://giux-lab.it/en/programs/gx-txt/viewer-development/), [Topic guides](https://giux-lab.it/en/programs/gx-txt/topic-guides/).
+
 Start the Debian desktop application from this directory:
 
 ```sh
