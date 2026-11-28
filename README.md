@@ -406,3 +406,15 @@ Read-only metadata and exact-source installer pin verification:
 ```sh
 python3 tools/validate_dev112_r2_p011_bis.py --repository /path/to/maintenance-dev112
 ```
+
+## GX-TXT DEV112-r2 P012 — Mathematics and Scientific Workspaces
+
+The [P012 release](https://github.com/giuxlab-hub/GX-TXT/releases/tag/v0.9.8.10-dev-112-r2-p012) requires an **exact accepted P011-bis source**. It includes a fully accepted source packet and reversible atomic installer; source postimage inventory 18,939 files (618 changed, 12,327 new), original complete archive 2,485,892,368 bytes.
+
+The original packet exceeds the GitHub single-asset size cap. Download the three numbered binary parts and both checksum files; concatenate in order and verify SHA256SUMS.complete before following the original installation guide. The full accepted archive includes the source and its pinned historical read contracts, and the release does not duplicate them as an extra source-only asset. Do not remove authenticated runtime contracts from the installer packet without a new independently verified release. The original deposit, scientific Sessions and installed frameworks are unchanged by publication.
+
+Read-only validator for the published metadata and optional locally downloaded parts:
+
+```sh
+python3 tools/validate_dev112_r2_p012.py --repository /path/to/maintenance-dev112 --assets /path/to/downloads
+```
