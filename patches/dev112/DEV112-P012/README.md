@@ -65,7 +65,7 @@ sha256sum -c SHA256SUMS.complete
 
 The reconstructed delivery must have SHA-256 **525e520acada96517aeeaf975a305174a837b37b08a677029ddddd304d57cbde**.
 
-Use the complete original package and read its installation instructions. Installation/rollback requires a stopped, exact P011-bis source target and separate owner authorization. The standalone framework source archive is a review/reproducibility convenience, **not** a detached installer.
+Use the complete original package and read its installation instructions. Installation/rollback requires a stopped, exact P011-bis source target and separate owner authorization. The full framework source is already embedded in the accepted original delivery; no additional standalone source archive is published.
 
 - [GX-TXT English software documentation and guides](https://giux-lab.it/en/programs/gx-txt/)
 - [Source manifests and original installation instructions](https://github.com/giuxlab-hub/GX-TXT/tree/maintenance/dev112/patches/dev112/DEV112-P012)
