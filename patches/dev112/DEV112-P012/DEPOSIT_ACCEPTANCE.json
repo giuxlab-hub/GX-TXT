@@ -1,0 +1,14 @@
+{
+  "status": "DEPOSITED_AND_READ_BACK",
+  "time_utc": "2026-11-28T16:53:52.574464+00:00",
+  "source_commit": "ad25fc92bbdae3e11dcd9e4d63d00d34f6042da3",
+  "release_directory": "/srv/gxtxt/releases/dev112/patches/0012-mathematics-and-scientific-workspaces",
+  "expanded": "/srv/gxtxt/releases/GXTXT/framework/expanded/DEV112-P012-mathematics-and-scientific-workspaces",
+  "archive": "/srv/gxtxt/releases/GXTXT/framework/archives/DEV112-P012-mathematics-and-scientific-workspaces.tar.gz",
+  "archive_sha256": "525e520acada96517aeeaf975a305174a837b37b08a677029ddddd304d57cbde",
+  "packet_sha256": "0c97fcbe5c6c3af32d6a7516895dbb3cec0c591a6018a2b9e789c10cb1e4b853",
+  "transaction_receipt_sha256": "7f3cc86627c7791b496b0b8332a84f88c8a578af4069008db419f77a7670e630",
+  "delivery_inventory_sha256": "c51f3b84f509f75c4ef4e7f1b2d7280f969c3064a7896949c7b51c1082223906",
+  "installed": false,
+  "activated": false
+}

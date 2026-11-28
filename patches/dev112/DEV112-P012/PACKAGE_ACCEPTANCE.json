@@ -1,0 +1,94 @@
+{
+  "role": "TECH",
+  "signed_by": "/root/p012_tech_resume",
+  "status": "PASS_EXACT_FINAL_PACKET_TRANSACTION_QUALIFICATION",
+  "verdict": "PASS_EXACT_FINAL_PACKET_TRANSACTION_QUALIFICATION",
+  "package_accepted": true,
+  "packet_sha256": "0c97fcbe5c6c3af32d6a7516895dbb3cec0c591a6018a2b9e789c10cb1e4b853",
+  "packet_directory": "/srv/gxtxt/agents/scratch/DEV112-P012-MAIN/implementation/packages/p012_final_ad25fc92bbda",
+  "packet_inventory": "/srv/gxtxt/agents/scratch/DEV112-P012-MAIN/implementation/packages/p012_final_ad25fc92bbda/PACKAGE_FILES.json",
+  "commit": "ad25fc92bbdae3e11dcd9e4d63d00d34f6042da3",
+  "source_map_sha256": "7c5358f26b5589f955ac30c59afe4a42fbfb90f496c0138814b15b9eebd27028",
+  "subject_sha256": "fa8989db59d43fc44c64d0cf72c79004afcae5d1c858b212d224fe1eb589a6fa",
+  "source_archive_sha256": "d09556f6d8ba530162316cbe3c90844183eb365d18b76f96bb0156d19bd59eef",
+  "baseline_inventory_sha256": "7be001ff432deb37f4057cf0e64ab5fbc3f2e92d33cd010668293a27a9333bf1",
+  "baseline_source_archive_sha256": "b1896a068582596de37f7242b73c075d109ec901f455de939c71221095cecd97",
+  "atomic_manifest": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P012-MAIN/implementation/packages/p012_final_ad25fc92bbda/patch/atomic/MANIFEST.json",
+    "sha256": "ad072051725d2a8ffb62ce55f17c6eb7a5fa5dd2412f2f50989857fb47dbeb2a",
+    "size": 971
+  },
+  "installer_sha256": "6c6e58847b3ef784492c4a98a71cdb73a5c3fb1a43c453502b6e51fa7b630d44",
+  "decision": "Accept exact final packet0c97fcbe for the independently executed stopped-target source transaction scope. Normal apply/rollback and both required interruption/recovery paths passed with exact source/reverse and unmanaged identity readback.",
+  "actual_result": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P012-TECH-VALIDATOR/review/final_packet_transactions_ad25_01/actual01/TECH_RESULT.json",
+    "sha256": "8578449c7b8b5f0dd9778ddd5563ffa54f70535b8e20a096e7824ebdf5587de3",
+    "size": 1078
+  },
+  "process": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P012-TECH-VALIDATOR/review/final_packet_transactions_ad25_01/EXECUTION01_PROCESS.json",
+    "sha256": "7024110c246ea332c6ada4680589bab854bafb8b76b8c6a5b02696f21911d6af",
+    "size": 1153
+  },
+  "evidence_index": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P012-TECH-VALIDATOR/review/final_packet_transactions_ad25_01/TRANSACTION_EVIDENCE_INDEX.json",
+    "sha256": "df52686effd68e38031cb93620f82896b2f2baa10fedf340383a24177d179c85",
+    "size": 23502
+  },
+  "actual_targets": [
+    "/srv/gxtxt/agents/scratch/DEV112-P012-TECH-VALIDATOR/review/final_packet_transactions_ad25_01/actual01/normal",
+    "/srv/gxtxt/agents/scratch/DEV112-P012-TECH-VALIDATOR/review/final_packet_transactions_ad25_01/actual01/fault"
+  ],
+  "ordinary_uid": 1000,
+  "target_device": "original agent md127 scratch device",
+  "baseline_source_files": 6612,
+  "postimage_source_files": 18939,
+  "changed_existing_source_files": 618,
+  "new_source_files": 12327,
+  "actual_installer_commands": 10,
+  "normal_apply_rollback": "PASS",
+  "actual_interruption_recoveries": [
+    {
+      "cut": "apply.after_root_exchange",
+      "actual_returncode": -9,
+      "status": "PENDING_RECOVERY",
+      "original_startup_guard": "REFUSED_BEFORE_GX_INITIALIZATION",
+      "same_packet_recovery": "APPLIED",
+      "complete_postimage_and_unmanaged_readback": "PASS"
+    },
+    {
+      "cut": "rollback.before_root_exchange",
+      "actual_returncode": -9,
+      "status": "PENDING_RECOVERY",
+      "original_startup_guard": "REFUSED_BEFORE_GX_INITIALIZATION",
+      "same_packet_recovery": "ROLLED_BACK",
+      "complete_baseline_and_unmanaged_readback": "PASS"
+    }
+  ],
+  "unmanaged_data": "Original file, whole-directory, empty/read-only subtree bytes,modes,owners and inodes preserved; new unmanaged file beneath an introduced source parent survived normal rollback. Managed/root inode replacement is expected and is not claimed invariant.",
+  "final_target_state": "Both are exact6612-file baseline source plus their own retained inert unmanaged controls; pending/staging/retired source trees absent. Legitimate transaction lock/latest/completed receipt ledgers remain.",
+  "generic_invariant_carry": {
+    "receipt": {
+      "path": "/srv/gxtxt/agents/scratch/DEV112-P012-TECH-VALIDATOR/review/correction_package01/PACKAGE_TECH_RECEIPT.json",
+      "sha256": "85bc28ddab06182a44cbcd3ce60edba299410a5937b1c7cf65656274be25d98c",
+      "size": 2098
+    },
+    "reason": "The exact installer source is unchanged. Original no-op/idempotence and missing-ack/source-drift/introduced-collision refusal controls are carried, not rerun."
+  },
+  "source_release_decision": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P012-TECH-VALIDATOR/review/editorial_ad25_independent01/TECH_VERDICT.json",
+    "sha256": "155326a43e660e4e9265160a6530d074064a10bb3370ac543858db46deb0c4d1",
+    "size": 5575
+  },
+  "no_product_or_numerical_GUI_SDK_history_reruns": true,
+  "no_original_releases_or_scientific_Sessions_modified": true,
+  "no_manual_journal_stage_or_target_cleanup": true,
+  "collector_timeouts": 0,
+  "harness_corrections_or_healthy_command_replays": 0,
+  "input_path_switches_or_SSD_continuation": false,
+  "original_SSD_copy_available_but_not_used": "MAIN SSD_INCOMING_AD25.json83b69d732ecc28452aa16ed783aac410b794c797edb38237292a68819ae9601e",
+  "packet_boundary": "Exact outer PACKAGE_FILES digest and all members/archive were authenticated before target allocation. Source archive and installed/reversed trees match exact manifests. Final outer digest and installer digest remain unchanged.",
+  "production_installation_activation_or_integration_performed": false,
+  "all_owned_processes_drained": true,
+  "created_utc": "2026-11-28T16:51:34.785831+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "baseline_inventory_sha256": "7be001ff432deb37f4057cf0e64ab5fbc3f2e92d33cd010668293a27a9333bf1",
+  "baseline_source_archive_sha256": "b1896a068582596de37f7242b73c075d109ec901f455de939c71221095cecd97",
+  "changed_existing_source_files": 618,
+  "changed_source_files": 12945,
+  "complete_archive_readback": true,
+  "deleted_source_files": 0,
+  "final_intake_sha256": "cc8e0317bc229527a5a46e6d42814502bef898de757acef469c1bd16cfc2cdd6",
+  "installer_sha256": "6c6e58847b3ef784492c4a98a71cdb73a5c3fb1a43c453502b6e51fa7b630d44",
+  "new_source_files": 12327,
+  "package_identity": "ad25fc92bbdae3e11dcd9e4d63d00d34f6042da3:d09556f6d8ba530162316cbe3c90844183eb365d18b76f96bb0156d19bd59eef:6c6e58847b3ef784492c4a98a71cdb73a5c3fb1a43c453502b6e51fa7b630d44",
+  "qualification": "Independent qualification of this exact reversible packet is recorded separately before deposit.",
+  "regression_sha256": "6deee0fdb0d583d68444b52689e94208b018fa59e424d594a22a45f058c76afe",
+  "release": "DEV112-P012",
+  "schema": "gxtxt.p012.correction_candidate.atomic_package.v1",
+  "source_archive_sha256": "d09556f6d8ba530162316cbe3c90844183eb365d18b76f96bb0156d19bd59eef",
+  "source_commit": "ad25fc92bbdae3e11dcd9e4d63d00d34f6042da3",
+  "source_directories": 3813,
+  "source_inventory_sha256": "7c5358f26b5589f955ac30c59afe4a42fbfb90f496c0138814b15b9eebd27028",
+  "source_members": 18939
+}

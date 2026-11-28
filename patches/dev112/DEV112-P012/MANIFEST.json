@@ -1,0 +1,39 @@
+{
+  "schema": "gxtxt.dev112-r2.patch-publication.v1",
+  "patch": "DEV112-P012",
+  "release_tag": "v0.9.8.10-dev-112-r2-p012",
+  "required_baseline": "exact accepted DEV112-P011-bis",
+  "accepted_source_commit": "ad25fc92bbdae3e11dcd9e4d63d00d34f6042da3",
+  "baseline_source_sha256": "b1896a068582596de37f7242b73c075d109ec901f455de939c71221095cecd97",
+  "complete_source_inside_delivery_sha256": "d09556f6d8ba530162316cbe3c90844183eb365d18b76f96bb0156d19bd59eef",
+  "original_delivery": "DEV112-P012-mathematics-and-scientific-workspaces.tar.gz",
+  "original_delivery_bytes": 2485892368,
+  "original_delivery_sha256": "525e520acada96517aeeaf975a305174a837b37b08a677029ddddd304d57cbde",
+  "archive_parts": [
+    {
+      "filename": "DEV112-P012-mathematics-and-scientific-workspaces.tar.gz.part-001",
+      "bytes": 900000000,
+      "sha256": "6fcc0c86295852b19901c7ad2aaaeb7486ed6632e86ab4ac1238c42585d29c13"
+    },
+    {
+      "filename": "DEV112-P012-mathematics-and-scientific-workspaces.tar.gz.part-002",
+      "bytes": 900000000,
+      "sha256": "329c9399a7178cab847b97aa566f97286f03ddcddc165496b8281dace21c8d36"
+    },
+    {
+      "filename": "DEV112-P012-mathematics-and-scientific-workspaces.tar.gz.part-003",
+      "bytes": 685892368,
+      "sha256": "d4c3de3038f4adb6f6acdbcfa3a0b639ca3907b3c3246b9d87d1491339475011"
+    }
+  ],
+  "separate_source_asset_published": false,
+  "source_inventory_count": 18939,
+  "changed_existing": 618,
+  "added": 12327,
+  "acceptance_status": "PASS_EXACT_FINAL_PACKET_TRANSACTION_QUALIFICATION",
+  "deposit_status": "DEPOSITED_AND_READ_BACK",
+  "package_manifest_sha256": "0c97fcbe5c6c3af32d6a7516895dbb3cec0c591a6018a2b9e789c10cb1e4b853",
+  "installed": false,
+  "activated": false,
+  "distribution_note": "Original complete packet contains the full approved source and read_contracts required by current code. No duplicate source archive or historical snapshots are independently uploaded."
+}
