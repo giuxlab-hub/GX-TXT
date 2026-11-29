@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GX-TXT P012 — Micropatch P012 per Mathematics Explorer</title>
+<meta name="description" content="Micropatch opzionale per una copia P012 destinata all&#x27;analisi matematica; l&#x27;installazione originale resta invariata.">
+<link rel="canonical" href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev112-r2-p012-mathematics-micropatch/"><link rel="alternate" hreflang="it" href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev112-r2-p012-mathematics-micropatch/">
+<link rel="alternate" hreflang="en" href="https://giuxlab-hub.github.io/GX-TXT/hotfixes/dev112-r2-p012-mathematics-micropatch/">
+<link rel="stylesheet" href="../../../assets/style.css"><link rel="stylesheet" href="../../../assets/hotfixes.css">
+</head><body>
+<header><div class="wrap header"><a class="brand" href="../../../"><strong>GX-TXT</strong></a>
+<nav><a href="../../../it/releases/">Release</a><a href="https://github.com/giuxlab-hub/GX-TXT/">GitHub</a></nav>
+<div class="lang"><a href="https://giuxlab-hub.github.io/GX-TXT/hotfixes/dev112-r2-p012-mathematics-micropatch/" hreflang="en">EN</a> / <a href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev112-r2-p012-mathematics-micropatch/" hreflang="it">IT</a></div>
+</div></header>
+<main id="main"><section class="wrap hotfix-hero">
+<div class="tag">GX-TXT · DEV112-r2 P012 · Micropatch locale</div>
+<h1>Micropatch P012 per Mathematics Explorer</h1><p class="lead">Installatore opzionale per eseguire l&#x27;analisi matematica in una copia separata di GX-TXT P012.</p>
+<ul class="hotfix-list"><li>Verifica le cinque impronte SHA-256 originali della P012 per il provider matematico scalare.</li>
+<li>Copia il framework in una nuova directory senza sostituire la P012 originale.</li>
+<li>Aggiorna i riferimenti del profilo Host, della libreria Native3D, del provider e del catalogo.</li>
+<li>Scarica le dipendenze Python dai repository Debian configurati e isola configurazione, Jobs e Resources.</li>
+<li>Include installer e istruzioni italiane originali, guida inglese e GPL-3.0-or-later.</li></ul>
+<p>Richiede Debian 13 amd64, Python 3.13, python3-venv, APT, Tk, P012 originale non modificata e spazio per una seconda copia completa. Non corregge automaticamente altri provider e non è la P013.</p>
+<div class="buttons">
+<a class="button primary" href="https://github.com/giuxlab-hub/GX-TXT/releases/download/v0.9.8.10-dev-112-r2-p012-math-micropatch/DEV112-P012-mathematics-micropatch.zip">Scarica micropatch ZIP</a>
+<a class="button secondary" href="https://github.com/giuxlab-hub/GX-TXT/releases/tag/v0.9.8.10-dev-112-r2-p012-math-micropatch">Note di rilascio e checksum</a>
+<a class="button secondary" href="https://github.com/giuxlab-hub/GX-TXT/tree/maintenance/dev112/patches/dev112/DEV112-P012-mathematics-micropatch">Installatore e istruzioni</a>
+</div>
+<p class="hotfix-digest">DEV112-P012-mathematics-micropatch.zip — SHA-256: <code>08e7756957a75702178aad3b32f55241010b4d03a04a33eea2b68f7742c4231a</code></p>
+<h2>Avvio della copia separata</h2>
+<p>Dopo aver estratto lo ZIP, eseguire nella cartella estratta:</p>
+<pre><code>/usr/bin/python3 -I install.py &quot;$HOME/gx-txt&quot; &quot;$HOME/gx-txt-p012-algebra&quot;
+&quot;$HOME/gx-txt-p012-algebra/avvia-gxtxt-algebra&quot;</code></pre>
+<p><a href="https://giuxlab-hub.github.io/GX-TXT/it/hotfixes/dev112-r2-p012-mathematics-scientific-workspaces/">Torna alla P012 completa</a></p>
+</section></main><footer><div class="wrap">GX-TXT — Giux-Lab</div></footer></body></html>
