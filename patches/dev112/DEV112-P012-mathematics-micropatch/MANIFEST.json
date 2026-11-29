@@ -1,0 +1,37 @@
+{
+  "schema": "gxtxt.dev112r2.p012.math-micropatch.github.v1",
+  "release_tag": "v0.9.8.10-dev-112-r2-p012-math-micropatch",
+  "requires": "exact unmodified DEV112-r2 P012, Debian 13 amd64, Python 3.13",
+  "scope": "Local copy only; scalar function real AST provider and runtime dependency pins",
+  "source_files": {
+    "install.py": {
+      "sha256": "5150f1ccd9efefe784bbf772a3cdac3b34372b8b1d0e493bfe8a5a6d1b74294e",
+      "bytes": 9013
+    },
+    "LEGGIMI.md": {
+      "sha256": "a0697eb43e755340d9c50025ba1f6ac60256507be213d8d953815e0017a9522f",
+      "bytes": 2764
+    },
+    "COPYING": {
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "bytes": 35149
+    },
+    "README.en.md": {
+      "sha256": "8ff473c96dbd367481c4dbc0478ea83ceaf3f136a93fa97e8ec200b12149cba3",
+      "bytes": 1824
+    }
+  },
+  "official_p012_preimages": {
+    "plugins/models/function.scalar_real_ast_v1/backend.json": "1a8fe9391b1a59683cd388a7558d473234ee9721bed938983755fcb1cd831151",
+    "plugins/models/function.scalar_real_ast_v1/profile.json": "a4e0e0d75a187d66b93d3bc53fb26e96b11ebeb628d1368b4b1b6fe39f656cfa",
+    "plugins/models/function.scalar_real_ast_v1/provider.json": "b5d381e4c757f7096e54d284a2bd058e68734c9b1c56bc4e6cd5627d37c91e13",
+    "core/mathematics/runtime/catalog.json": "b1cc56584250e743dc0718a0405f4d8c5c7ca39450a8f0b8b2520d3ca2c76b10",
+    "core/mathematics/runtime/runtime.json": "ed50a507e311a65a2b0bbe51ada56e016bafb42b8187bb601ec729b6ff5e36d8"
+  },
+  "asset": "DEV112-P012-mathematics-micropatch.zip",
+  "asset_sha256": "08e7756957a75702178aad3b32f55241010b4d03a04a33eea2b68f7742c4231a",
+  "asset_bytes": 18541,
+  "original_installation_modified": false,
+  "production_activated": false,
+  "installer_license": "GPL-3.0-or-later"
+}
