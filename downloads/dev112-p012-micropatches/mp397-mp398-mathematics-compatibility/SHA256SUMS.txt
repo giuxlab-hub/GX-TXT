@@ -1,0 +1,3 @@
+3d4afb94b91dd62f45f708f132225ab757716ebbe0b6d0f607996d646b5914b0  gxtxt-dev112-p012-micropatch-397-bug646-mathematics-compatibility-reader.zip
+4fb42050f0cc191df97404341c22954dd8482e3f7fe9fac6c3ad4d21db057701  gxtxt-dev112-p012-micropatch-398-bug646-slim-mathematics-release.zip
+891c9751815a6a9cd0dafa55684a73e4e12986935ebc81d35c7d46b39bf9558e  gxtxt-mathematics-compat_1.0.0_all.deb
